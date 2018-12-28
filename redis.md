@@ -174,4 +174,13 @@ Pour plus d'information: https://redisdesktop.com/download
 
  
 
+pour vider tout les caches:
 
+# Nettoyer cache des queries
+php app/console doctrine:cache:clear-query
+# Nettoyer cache des metadatas
+php app/console doctrine:cache:clear-metadata
+# Nettoyer cache des résultats
+php app/console doctrine:cache:clear-result
+# Vider la base redis
+php app/console redis:flushdb
