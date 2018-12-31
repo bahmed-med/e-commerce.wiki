@@ -184,3 +184,58 @@ php app/console doctrine:cache:clear-metadata
 php app/console doctrine:cache:clear-result
 # Vider la base redis
 php app/console redis:flushdb
+
+il y a deux manière de mettre les cache sur symfony:
+1 solution:
+https://symfony.com/blog/new-in-symfony-3-1-cache-component
+
+
+    public function getProduitAction(Request $request){
+        
+//        $repository = $this->getDoctrine()->getManager()->getRepository(Produit::class);
+//        $produits = $repository->findMostproduit();
+        
+        $cachedProduits = $this->get('cache.app')->getItem('toto');
+        
+        //var_dump($cachedProduits); exit;
+        
+        if(!$cachedProduits->isHit()){
+            //echo 'toto'; exit; 
+            $repository = $this->getDoctrine()->getManager()->getRepository(Produit::class);
+            $produits = $repository->findproduit();
+            $cachedProduits->set($produits);
+            $this->get('cache.app')->save($cachedProduits);
+        }else{
+            //echo 'coco'; ex
+            $produits = $cachedProduits->get();
+        }
+       
+        return $this->view($produits);
+
+    }
+
+avec toto est le nom du cache
+
+2 solution:
+https://www.maxpou.fr/cache-doctrine-avec-redis
+
+namespace AppBundle\Repository;
+
+use Predis\Client;
+use Doctrine\Common\Cache\PredisCache;
+
+   public function findMostproduit(){
+        
+        $predis = new PredisCache(new Client());
+        $cache_lifetime = 60;
+        $em = $this->getEntityManager()->createQuery('SELECT p FROM AppBundle:Produit p');
+        $em->setMaxResults(12)
+            ->setResultCacheDriver($predis)
+            ->setResultCacheLifetime($cache_lifetime)
+            ->useResultCache(true, 12, 'my_wonderful_key');
+        
+        return $em->getResult();        
+    }
+
+avec my_wonderful_key est le nom du cache 
+et 12s c'est la durrée de cache
