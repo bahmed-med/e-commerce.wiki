@@ -31,7 +31,7 @@ demarrer les container: mysql
 
     docker run --name test1-mysql -e MYSQL_ROOT_PASSWORD=password -d mysql/mysql-server 
 
-Pour demarrer phpmyadmin:
+Pour demarrer phpmyadmin: https://gerardnico.com/db/mysql/docker
 
   docker run --name myadmin -d --link test1-mysql:db -p 8080:80 phpmyadmin/phpmyadmin
 
